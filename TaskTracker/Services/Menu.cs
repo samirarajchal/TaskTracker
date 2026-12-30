@@ -39,6 +39,7 @@ public class Menu
         try
         {
             task.Title = Ask("Title");
+            task.Assignee = Ask("Assignee");
         }
         catch (ArgumentException ex)
         {
@@ -46,7 +47,6 @@ public class Menu
             return;
         }
 
-        task.Assignee = Ask("Assignee");
         task.DueDate = AskDate("Due date (yyyy-MM-dd)");
         task.Priority = (Priority)(AskNumber("Priority (1=Low, 2=Medium, 3=High)", 1, 3) - 1);
 

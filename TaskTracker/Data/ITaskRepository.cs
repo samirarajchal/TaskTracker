@@ -10,4 +10,5 @@ public interface ITaskRepository
     void Add(TaskItem task);
     IReadOnlyList<TaskItem> GetAll();
     TaskItem? FindById(int id);
+    void Save();
 }

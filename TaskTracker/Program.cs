@@ -2,6 +2,23 @@
 using TaskTracker.Patterns;
 using TaskTracker.Services;
 
-var repository = new JsonTaskRepository();
-var manager = new TaskManagerFacade(repository);
-new Menu(manager).Run();
+var logger = new FileLogger(Path.Combine(AppContext.BaseDirectory, "log.txt"));
+
+try
+{
+    var repository = new JsonTaskRepository(
+        Path.Combine(AppContext.BaseDirectory, "tasks.json"));
+
+    if (repository.LoadWarning != null)
+    {
+        Console.WriteLine(repository.LoadWarning);
+        logger.Log(repository.LoadWarning);
+    }
+
+    new Menu(new TaskManagerFacade(repository, logger)).Run();
+}
+catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+{
+    Console.WriteLine($"File error: {ex.Message}");
+    logger.Log($"File error: {ex.Message}");
+}
