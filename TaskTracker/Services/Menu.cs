@@ -17,12 +17,13 @@ public class Menu
     {
         while (true)
         {
-            Console.WriteLine("\n1. Add task  2. List tasks  3. Update status  0. Exit");
+            Console.WriteLine("\n1. Add task  2. List tasks  3. Update status  4. Edit task  0. Exit");
             switch (Ask("Choice"))
             {
                 case "1": AddTask(); break;
                 case "2": ListTasks(); break;
                 case "3": UpdateStatus(); break;
+                case "4": EditTask(); break;
                 case "0": return;
                 default: Console.WriteLine("Invalid choice."); break;
             }
@@ -34,7 +35,7 @@ public class Menu
         TaskCreator creator = AskNumber("Type (1=Bug, 2=Feature)", 1, 2) == 1
             ? new BugTaskCreator()
             : new FeatureTaskCreator();
-
+        
         TaskItem task = creator.Create();
         try
         {
@@ -66,7 +67,51 @@ public class Menu
         var status = (TaskState)(AskNumber("Status (1=ToDo, 2=InProgress, 3=Done)", 1, 3) - 1);
         Console.WriteLine(_manager.UpdateStatus(id, status) ? "Updated." : "Task not found.");
     }
+    private void EditTask()
+    {
+        TaskItem? task = _manager.FindTask(AskNumber("Task ID", 1, int.MaxValue));
+        if (task == null)
+        {
+            Console.WriteLine("Task not found.");
+            return;
+        }
 
+        Console.WriteLine("Press Enter to keep the current value.");
+
+        string title = Ask($"Title [{task.Title}]");
+        if (title != "") task.Title = title;
+
+        string assignee = Ask($"Assignee [{task.Assignee}]");
+        if (assignee != "") task.Assignee = assignee;
+
+        while (true)
+        {
+            string input = Ask($"Due date [{task.DueDate:yyyy-MM-dd}]");
+            if (input == "") break;
+            if (DateTime.TryParseExact(input, "yyyy-MM-dd",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date))
+            {
+                task.DueDate = date;
+                break;
+            }
+            Console.WriteLine("Use the format yyyy-MM-dd.");
+        }
+
+        while (true)
+        {
+            string input = Ask($"Priority [{task.Priority}] (1=Low, 2=Medium, 3=High)");
+            if (input == "") break;
+            if (int.TryParse(input, out int p) && p >= 1 && p <= 3)
+            {
+                task.Priority = (Priority)(p - 1);
+                break;
+            }
+            Console.WriteLine("Enter 1, 2 or 3.");
+        }
+
+        _manager.SaveChanges(task);
+        Console.WriteLine("Task updated.");
+    }
     private static string Ask(string prompt)
     {
         Console.Write($"{prompt}: ");

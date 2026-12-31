@@ -36,4 +36,11 @@ public class TaskManagerFacade
         _logger.Log($"Task {id} status changed to {status}");
         return true;
     }
+    public TaskItem? FindTask(int id) => _repository.FindById(id);
+
+    public void SaveChanges(TaskItem task)
+    {
+        _repository.Save();
+        _logger.Log($"Task {task.Id} details updated");
+    }
 }
