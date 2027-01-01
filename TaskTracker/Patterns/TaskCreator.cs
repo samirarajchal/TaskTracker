@@ -5,9 +5,9 @@ using TaskTracker.Models;
 
 namespace TaskTracker.Patterns
 {
+    // Factory Method: subclasses decide which type of task to create
     public abstract class TaskCreator
     {
-        // Factory Method: each subclass decides which task to create
         public abstract TaskItem Create();
     }
 }

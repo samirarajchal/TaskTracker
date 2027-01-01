@@ -5,6 +5,7 @@ using TaskTracker.Models;
 
 namespace TaskTracker.Patterns;
 
+// Strategy: each class provides a different way to order tasks
 public interface ISortStrategy
 {
     string Name { get; }

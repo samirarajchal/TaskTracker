@@ -7,6 +7,7 @@ using TaskTracker.Services;
 
 namespace TaskTracker.Patterns;
 
+// Facade: gives the menu one simple way to use storage, logging and sorting
 public class TaskManagerFacade
 {
     private readonly ITaskRepository _repository;

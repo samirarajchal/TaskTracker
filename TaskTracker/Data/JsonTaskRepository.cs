@@ -38,6 +38,7 @@ public class JsonTaskRepository : ITaskRepository
         File.WriteAllText(_path, JsonSerializer.Serialize(_tasks, options));
     }
 
+    // A missing file means first run. A damaged file is backed up, not lost
     private void Load()
     {
         if (!File.Exists(_path)) return;   // first run

@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace TaskTracker.Models;
 
+// Lets JSON remember whether a saved task is a Bug or a Feature
 [JsonDerivedType(typeof(BugTask), "bug")]
 [JsonDerivedType(typeof(FeatureTask), "feature")]
 public abstract class TaskItem
