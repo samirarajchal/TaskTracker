@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using TaskTracker.Services;
 using System.Text.Json;
 using TaskTracker.Models;
 
@@ -28,7 +29,8 @@ public class JsonTaskRepository : ITaskRepository
 
     public IReadOnlyList<TaskItem> GetAll() => _tasks;
 
-    public TaskItem? FindById(int id) => _tasks.Find(t => t.Id == id);
+    // The list is kept in ID order, so binary search can be used directly
+    public TaskItem? FindById(int id) => TaskAlgorithms.BinarySearchById(_tasks, id);
 
     public void Save()
     {
@@ -44,6 +46,7 @@ public class JsonTaskRepository : ITaskRepository
         {
             var loaded = JsonSerializer.Deserialize<List<TaskItem>>(File.ReadAllText(_path));
             if (loaded != null) _tasks.AddRange(loaded.Where(t => t != null));
+            _tasks.Sort((a, b) => a.Id.CompareTo(b.Id));   // sort once, on load
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or ArgumentException)
         {

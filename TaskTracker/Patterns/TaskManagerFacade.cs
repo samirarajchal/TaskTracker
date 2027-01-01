@@ -36,11 +36,7 @@ public class TaskManagerFacade
         _logger.Log($"Task {id} status changed to {status}");
         return true;
     }
-    public TaskItem? FindTask(int id)
-    {
-        var sortedById = _repository.GetAll().OrderBy(t => t.Id).ToList();
-        return TaskAlgorithms.BinarySearchById(sortedById, id);
-    }
+    public TaskItem? FindTask(int id) => _repository.FindById(id);
 
     // Linear search: checks every task
     public List<TaskItem> SearchByText(string text) =>
