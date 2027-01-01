@@ -4,6 +4,7 @@ using System.Text;
 using System.Globalization;
 using TaskTracker.Models;
 using TaskTracker.Patterns;
+using System.Diagnostics;
 
 namespace TaskTracker.Services;
 
@@ -17,13 +18,15 @@ public class Menu
     {
         while (true)
         {
-            Console.WriteLine("\n1. Add task  2. List tasks  3. Update status  4. Edit task  0. Exit");
+            Console.WriteLine("\n1. Add task  2. List tasks  3. Update status  4. Edit task  5. Search  6. Sort  0. Exit");
             switch (Ask("Choice"))
             {
                 case "1": AddTask(); break;
                 case "2": ListTasks(); break;
                 case "3": UpdateStatus(); break;
                 case "4": EditTask(); break;
+                case "5": SearchTasks(); break;
+                case "6": SortTasks(); break;
                 case "0": return;
                 default: Console.WriteLine("Invalid choice."); break;
             }
@@ -112,6 +115,42 @@ public class Menu
         _manager.SaveChanges(task);
         Console.WriteLine("Task updated.");
     }
+    private void SearchTasks()
+    {
+        if (AskNumber("Search by (1=ID, 2=Title or assignee)", 1, 2) == 1)
+        {
+            TaskItem? task = _manager.FindTask(AskNumber("Task ID", 1, int.MaxValue));
+            Console.WriteLine(task?.ToString() ?? "Task not found.");
+            return;
+        }
+
+        string text = Ask("Search text");
+        if (text == "")
+        {
+            Console.WriteLine("Search text cannot be empty.");
+            return;
+        }
+
+        var results = _manager.SearchByText(text);
+        if (results.Count == 0) Console.WriteLine("Task not found.");
+        foreach (TaskItem task in results) Console.WriteLine(task);
+    }
+
+    private void SortTasks()
+    {
+        ISortStrategy strategy = AskNumber("Sort by (1=Deadline, 2=Priority)", 1, 2) == 1
+            ? new SortByDeadline()
+            : new SortByPriority();
+        bool manual = AskNumber("Method (1=Insertion sort, 2=Built-in sort)", 1, 2) == 1;
+
+        var watch = Stopwatch.StartNew();
+        var sorted = _manager.SortTasks(strategy, manual);
+        watch.Stop();
+
+        foreach (TaskItem task in sorted) Console.WriteLine(task);
+        Console.WriteLine($"Sorted by {strategy.Name} in {watch.Elapsed.TotalMilliseconds:F4} ms.");
+    }
+
     private static string Ask(string prompt)
     {
         Console.Write($"{prompt}: ");

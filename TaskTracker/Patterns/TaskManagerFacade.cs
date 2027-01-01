@@ -36,7 +36,23 @@ public class TaskManagerFacade
         _logger.Log($"Task {id} status changed to {status}");
         return true;
     }
-    public TaskItem? FindTask(int id) => _repository.FindById(id);
+    public TaskItem? FindTask(int id)
+    {
+        var sortedById = _repository.GetAll().OrderBy(t => t.Id).ToList();
+        return TaskAlgorithms.BinarySearchById(sortedById, id);
+    }
+
+    // Linear search: checks every task
+    public List<TaskItem> SearchByText(string text) =>
+        _repository.GetAll()
+            .Where(t => t.Title.Contains(text, StringComparison.OrdinalIgnoreCase)
+                     || t.Assignee.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    public List<TaskItem> SortTasks(ISortStrategy strategy, bool manual) =>
+        manual
+            ? TaskAlgorithms.InsertionSort(_repository.GetAll(), strategy)
+            : TaskAlgorithms.BuiltInSort(_repository.GetAll(), strategy);
 
     public void SaveChanges(TaskItem task)
     {
