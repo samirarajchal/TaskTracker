@@ -48,6 +48,7 @@ public class Menu
         catch (ArgumentException ex)
         {
             Console.WriteLine(ex.Message);
+            _manager.LogError(ex.Message);
             return;
         }
 

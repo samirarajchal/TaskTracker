@@ -15,7 +15,9 @@ try
         logger.Log(repository.LoadWarning);
     }
 
+    logger.Log("Program started");
     new Menu(new TaskManagerFacade(repository, logger)).Run();
+    logger.Log("Program closed");
 }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 {

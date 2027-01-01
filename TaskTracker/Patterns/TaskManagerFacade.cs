@@ -36,20 +36,33 @@ public class TaskManagerFacade
         _logger.Log($"Task {id} status changed to {status}");
         return true;
     }
-    public TaskItem? FindTask(int id) => _repository.FindById(id);
+    public TaskItem? FindTask(int id)
+    {
+        TaskItem? task = _repository.FindById(id);
+        _logger.Log($"Search by ID {id}: {(task == null ? "not found" : "found")}");
+        return task;
+    }
 
-    // Linear search: checks every task
-    public List<TaskItem> SearchByText(string text) =>
-        _repository.GetAll()
+    // Linear search: text can match anywhere, so every task is checked
+    public List<TaskItem> SearchByText(string text)
+    {
+        var results = _repository.GetAll()
             .Where(t => t.Title.Contains(text, StringComparison.OrdinalIgnoreCase)
                      || t.Assignee.Contains(text, StringComparison.OrdinalIgnoreCase))
             .ToList();
+        _logger.Log($"Search for '{text}': {results.Count} result(s)");
+        return results;
+    }
 
-    public List<TaskItem> SortTasks(ISortStrategy strategy, bool manual) =>
-        manual
+    public List<TaskItem> SortTasks(ISortStrategy strategy, bool manual)
+    {
+        _logger.Log($"Sorted by {strategy.Name} ({(manual ? "insertion" : "built-in")} sort)");
+        return manual
             ? TaskAlgorithms.InsertionSort(_repository.GetAll(), strategy)
             : TaskAlgorithms.BuiltInSort(_repository.GetAll(), strategy);
+    }
 
+    public void LogError(string message) => _logger.Log($"ERROR: {message}");
     public void SaveChanges(TaskItem task)
     {
         _repository.Save();
