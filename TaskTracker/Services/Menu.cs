@@ -19,16 +19,25 @@ public class Menu
         while (true)
         {
             Console.WriteLine("\n1. Add task  2. List tasks  3. Update status  4. Edit task  5. Search  6. Sort  0. Exit");
-            switch (Ask("Choice"))
+            try
             {
-                case "1": AddTask(); break;
-                case "2": ListTasks(); break;
-                case "3": UpdateStatus(); break;
-                case "4": EditTask(); break;
-                case "5": SearchTasks(); break;
-                case "6": SortTasks(); break;
-                case "0": return;
-                default: Console.WriteLine("Invalid choice."); break;
+                switch (Ask("Choice"))
+                {
+                    case "1": AddTask(); break;
+                    case "2": ListTasks(); break;
+                    case "3": UpdateStatus(); break;
+                    case "4": EditTask(); break;
+                    case "5": SearchTasks(); break;
+                    case "6": SortTasks(); break;
+                    case "0": return;
+                    default: Console.WriteLine("Invalid choice."); break;
+                }
+            }
+            // A failed save should not close the program
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Console.WriteLine($"Could not save. Your change is not in the file yet: {ex.Message}");
+                _manager.LogError(ex.Message);
             }
         }
     }
